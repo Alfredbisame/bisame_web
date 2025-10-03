@@ -1,0 +1,123 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import JewelryFormHeader from './JewelryFormHeader';
+import JewelrySpecificationFields from './JewelrySpecificationFields';
+import DescriptionField from '../LaptopComputers/DescriptionField';
+import PricingSection from '../LaptopComputers/PricingSection';
+import NegotiationOptions from '../LaptopComputers/NegotiationOptions';
+import ContactFields from '../LaptopComputers/ContactFields';
+import CarFormButton from '../Cars/CarFormButton';
+import { JewelryFormData } from './types';
+
+const Jewelry: React.FC = () => {
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const initialFormData: JewelryFormData = {
+    title: '',
+    gender: '',
+    brand: '',
+    type: '',
+    condition: '',
+    material: '',
+    color: '',
+    exchange: '',
+    description: '',
+    price: '',
+    negotiation: '',
+    phone: '',
+    name: ''
+  };
+  
+  const [formData, setFormData] = useState<JewelryFormData>(initialFormData);
+
+  const handleInputChange = (field: keyof JewelryFormData, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleBack = () => {
+    router.back();
+  };
+  
+  const handleClear = () => {
+    setFormData(initialFormData);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    
+    try {
+      console.log('Jewelry form submitted:', formData);
+      // Handle form submission logic here
+      
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Handle success (redirect, show success message, etc.)
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      // Handle error
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="bg-[#edf4f9] min-h-screen flex justify-center items-start p-6">
+      <form
+        onSubmit={handleSubmit}
+        className="max-w-4xl w-full bg-white rounded-lg p-6 space-y-6"
+        aria-label="Jewelry details form"
+      >
+        <JewelryFormHeader onBack={handleBack} onClear={handleClear} />
+        
+        <JewelrySpecificationFields 
+          formData={formData}
+          onInputChange={handleInputChange as (field: string, value: string) => void}
+        />
+        
+        <DescriptionField 
+          value={formData.description || ''}
+          onChange={(value) => handleInputChange('description', value)}
+        />
+        
+        <PricingSection 
+          price={formData.price || ''}
+          onPriceChange={(value) => handleInputChange('price', value)}
+        />
+        
+        <NegotiationOptions 
+          value={formData.negotiation || ''}
+          onChange={(value) => handleInputChange('negotiation', value)}
+        />
+        
+        <ContactFields 
+          phone={formData.phone || ''}
+          name={formData.name || ''}
+          onPhoneChange={(value) => handleInputChange('phone', value || '')}
+          onNameChange={(value) => handleInputChange('name', value || '')}
+        />
+
+        <div className="flex justify-end pt-6 border-t border-[#7ea3b8]">
+          <CarFormButton
+            type="submit"
+            variant="primary"
+            size="lg"
+            loading={isSubmitting}
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? 'Posting Listing...' : 'Post Jewelry Listing'}
+          </CarFormButton>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default Jewelry;
